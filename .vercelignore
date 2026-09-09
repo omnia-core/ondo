@@ -1,0 +1,28 @@
+# What `vercel deploy` must not upload. Without this the CLI would send
+# data/raw/ — the 4.4 GB of FastText and dictionary sources data/vectors.bin was
+# built from — on every deploy. vectors.bin is the committed artifact; the sources
+# are only needed to rebuild it locally.
+data/raw/
+
+# Build output, both the real one and the test harness's.
+.next/
+.next-test/
+node_modules/
+
+# Not part of the running app: the test suite, the data pipeline, the local scripts
+# and the maintainer notes. `next build` never reads any of them, and tsconfig
+# already excludes scripts/ from type-checking. The last five are untracked and so
+# exist only on this machine — but the CLI uploads the working directory rather than
+# the git tree, so ignoring them in .gitignore is not enough.
+tests/
+scripts/
+hooks/
+docs/
+.claude/
+.gstack/
+CLAUDE.md
+CHANGELOG.md
+
+.test.log
+*.tsbuildinfo
+.DS_Store

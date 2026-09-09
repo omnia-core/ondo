@@ -1,0 +1,819 @@
+:root {
+  --bg: #fbfbfa;
+  --panel: #ffffff;
+  --border: #e4e4e1;
+  --border-strong: #d0d0cc;
+  /* The boundary of a thing you can touch, and the only border on the page WCAG
+     1.4.11 Non-text Contrast applies to: the guess input and the 그만두기 button.
+     3:1 against whatever sits on either side of the hairline, which for the input
+     is --panel inside and --bg outside. Measured against --bg / --panel
+
+       --border-control   #8f8f8b   3.13 / 3.25
+
+     The input used to be drawn in --border-strong, which measures 1.49 / 1.55 — half
+     the floor, and on a phone in daylight the one control the game has had no visible
+     edge at all.
+
+     Split from --border-strong rather than replacing it, because 1.4.11 is about
+     *components*: --border-strong still draws the header rule, the 방금 line's rule
+     and the .solved panel, which are decorative boundaries the criterion exempts,
+     and darkening those to 3:1 would make the page louder than a table of text for
+     no accessibility gain (invariant 5). If you add a rule with this token, it has
+     to be on something a player can interact with. */
+  --border-control: #8f8f8b;
+  --text: #1c1c1a;
+
+  /* The three greys the page is written in, and the floor is the same 4.5:1 the tier
+     colours have to clear: all three are body text at 12-14px, and all three are drawn
+     on --bg, --panel and --row-new. Measured against --bg / --panel / --row-new
+
+       --text    #1c1c1a   16.48 / 17.07 / 15.82
+       --muted   #5b5b56    6.59 /  6.83 /  6.33      (was #8a8a85 — 3.35 / 3.47 / 3.22)
+       --faint   #6f6f6a    4.88 /  5.05 /  4.68      (was #b4b4ae — 2.01 / 2.08 / 1.93)
+
+     --row-new is the binding backdrop, as it is for the tiers. --panel is in the list
+     because 정답과 가까운 단어 and its similarity numbers are drawn on it — the old
+     contrast test only knew about --bg and --row-new, which is how --muted's failure
+     survived ONDO-9.
+
+     The muted/faint step is deliberately small and that is the cost of compliance, not
+     an accident: the band between the 4.5:1 floor and --text's 16.48 has to hold three
+     levels, so the pair sits at ΔE 8.2 where it used to sit at 15.8. Four times the ~2.3
+     just-noticeable difference, so `—` still reads fainter than `662위`. Do not close the
+     gap further to buy headroom — take it out of --muted's end.
+
+     Darkened, not tinted or emboldened, per invariant 5. Warm grey (blue channel 5 low)
+     to match the paper the palette already uses. */
+  --muted: #5b5b56;
+  --faint: #6f6f6a;
+
+  --accent: #2f6f4e;
+  /* The submit button's label, on --accent. A separate variable rather than `#fff` in
+     the rule, because the correct ink flips with the scheme — dark mode's accent is a
+     *light* green and white on it measures 2.35:1, which was the worst text contrast on
+     the page and worse than anything ONDO-23 was filed about. Naming it is what lets the
+     contrast test assert the pair. Measured against --accent
+
+       --on-accent   #ffffff   5.99 */
+  --on-accent: #ffffff;
+
+  /* The six tier colours. 온도 is the readout the game is named after and it is
+     12px text, so each one has to clear WCAG AA 4.5:1 as text — against BOTH the
+     page and the newest row's tint, since a tier label is drawn on either — and
+     3:1 as the bar fill against its --border track. Measured against --bg / --row-new / --border
+
+       --t-frozen    #58708c   4.93 / 4.74 / 4.01
+       --t-cold      #3a6fb2   4.95 / 4.75 / 4.02
+       --t-tepid     #257a74   4.93 / 4.73 / 4.01
+       --t-warm      #8c6821   4.93 / 4.73 / 4.00
+       --t-hot       #ab571f   4.93 / 4.73 / 4.01
+       --t-blazing   #cc3a2f   4.81 / 4.62 / 3.91
+
+     — the third column being the bar on its track, which only needs 3:1.
+     --row-new is the binding backdrop in both schemes (it is closer in luminance
+     to the text than --bg is), and clearing 4.5:1 there clears 3:1 on the track
+     for free. If you change one of these, recompute — tests/css.contrast.test.mjs
+     reads them straight out of this file and will tell you which pair you broke.
+
+     Darkened rather than saturated, per invariant 5: the board is a quiet table
+     of text, not a game board. Held ~0.2 above the floor so a small future nudge
+     doesn't fail; kept perceptually apart (min ΔE 23 between neighbours, against
+     26 before) so the ramp still reads cold → hot at a glance. */
+  --t-frozen: #58708c;
+  --t-cold: #3a6fb2;
+  --t-tepid: #257a74;
+  --t-warm: #8c6821;
+  --t-hot: #ab571f;
+  --t-blazing: #cc3a2f;
+
+  --row-new: #fdf6e3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16161a;
+    --panel: #1d1d22;
+    --border: #2c2c33;
+    --border-strong: #3a3a42;
+    /* Lighter instead of darker, same 3:1 floor. Measured against --bg / --panel
+         --border-control   #6a6a72   3.37 / 3.13 */
+    --border-control: #6a6a72;
+    --text: #e8e8e4;
+
+    /* Same three levels, same three backdrops, lighter instead of darker.
+       Measured against --bg / --panel / --row-new
+
+         --text    #e8e8e4   14.69 / 13.66 / 12.31
+         --muted   #a8a8b0    7.64 /  7.11 /  6.40      (was #8b8b93 — 5.34 / 4.97 / 4.47)
+         --faint   #909098    5.70 /  5.30 /  4.77      (was #5f5f68 — 2.86 / 2.66 / 2.39)
+
+       --muted was a near miss here (4.47 on --row-new) and could have been nudged by two
+       steps on its own. It moves further than that on purpose: --faint has to clear 4.5
+       too, and leaving --muted at ~4.96 would have squeezed both into a 0.4-wide band
+       with no perceptible step between them. ΔE 9.1, against 17.5 before. */
+    --muted: #a8a8b0;
+    --faint: #909098;
+
+    --accent: #6ab98c;
+    /* Dark ink on the light-green button — see --on-accent in :root. Against the
+       2.35:1 of the white it replaces. --bg's value rather than --text's, because it
+       should read as a hole punched in the button, not as body copy.
+       Measured against --accent
+
+         --on-accent   #16161a   7.67 */
+    --on-accent: #16161a;
+
+    /* Dark mode was mostly already compliant; only the two ends missed, and only
+       on --row-new. Measured against --bg / --row-new / --border
+
+         --t-frozen    #8697ab   6.04 / 5.06 / 4.64    (was #6b7f97 — 4.39 on --bg)
+         --t-cold      #6b9ede   6.51 / 5.45 / 5.00
+         --t-tepid     #45b3aa   7.12 / 5.96 / 5.47
+         --t-warm      #d9ab4a   8.48 / 7.11 / 6.52
+         --t-hot       #e8873c   6.84 / 5.73 / 5.25
+         --t-blazing   #ec6a5c   5.83 / 4.88 / 4.48    (was #e85a4c — 4.32 on --row-new)
+
+       The middle four are deliberately untouched: they pass with room, and pulling
+       them toward the floor to match the two that moved would have been a regression
+       dressed as consistency. */
+    --t-frozen: #8697ab;
+    --t-cold: #6b9ede;
+    --t-tepid: #45b3aa;
+    --t-warm: #d9ab4a;
+    --t-hot: #e8873c;
+    --t-blazing: #ec6a5c;
+
+    --row-new: #2a2618;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tabular figures keep the similarity column from jittering as digits change,
+   which is what makes the table readable at a glance. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 28px 18px 80px;
+}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+header.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* Inline, not a flex child: header.top aligns on the baseline, and a flex .title would
+   hand it the mark's bottom edge instead of the text baseline, dropping 추측 N회 out of
+   line with the title. The -3px is optical centring against the 17px cap height. */
+.title .mark {
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+
+.title .no {
+  color: var(--muted);
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.count {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── input ──────────────────────────────────────────────────────────────── */
+form.guess {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 4px;
+}
+
+form.guess input {
+  flex: 1;
+  padding: 11px 13px;
+  font-size: 16px; /* >=16px stops iOS Safari zooming on focus */
+  font-family: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  outline: none;
+}
+
+form.guess input:focus {
+  border-color: var(--accent);
+}
+
+form.guess button {
+  padding: 0 18px;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+form.guess button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notice {
+  min-height: 20px;
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: var(--t-blazing);
+}
+
+/* Announced, never drawn. Not `display: none` or `visibility: hidden`, either of
+   which would take the text out of the accessibility tree along with the pixels
+   and silence the live region. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── the guess just made ────────────────────────────────────────────────────
+   Sticks to the top of the viewport so it is readable at any guess count, not
+   just before the player has scrolled. Needs an opaque background and the
+   negative margins for that: --bg so table rows can't show through, and the
+   inline margins so it spans the gutter that .wrap's padding would otherwise
+   leave rows peeking into.
+
+   The column widths are copied from .seq / .sim / .rank on purpose — the line sits
+   directly above the table and reads as wrong if its numbers don't align with
+   the numbers underneath it. If you change one, change both. That mirroring holds
+   *above* 590px only: below it `table-layout: auto` collapses the table to
+   min-content and stops answering to these hints, so the narrow block turns this
+   into a plain right-aligned readout. See the ≤590px block for the measurements. */
+.latest {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* The table's own column template, so the readings sit directly above the
+     columns they duplicate — including the empty bar track, without which the
+     numbers would land ~200px to the right of the ones underneath them and the
+     line would read as a different kind of thing. These six values are copied
+     from .seq / td.word / .sim / .rank / .bar / .tier below. Change one, change
+     both. */
+  display: grid;
+  grid-template-columns: 44px 1fr 72px 82px minmax(80px, 34%) 68px;
+  align-items: baseline;
+  /* Constant height: this region must not resize as the numbers in it change,
+     or every guess would nudge the whole table down and back. */
+  min-height: 36px;
+  /* Negative inline margin + matching padding: the background has to span the
+     full width so table rows can't show through it while it is pinned, but the
+     content still has to start where .wrap's content does. The 6px on the
+     children is td's own horizontal padding. */
+  margin: 0 -18px 2px;
+  padding: 8px 18px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.latest > * {
+  padding: 0 6px;
+  text-align: right;
+}
+
+.latest .who {
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.latest .lede {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.latest .word {
+  font-weight: 650;
+}
+
+.latest .rank {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.latest .rank.none {
+  color: var(--faint);
+}
+
+/* Two things `.bar` assumes about being a <td> that aren't true of a grid item.
+   `width: 34%` is a column *hint* on a table cell, so the cell still fills its
+   column — as a grid item it is taken literally, giving a track 34% of a track
+   and a bar visibly shorter than the one for the same word in the table. And the
+   bar has no text, so baseline alignment has nothing to align to and drops it. */
+.latest .bar {
+  width: auto;
+  align-self: center;
+}
+
+.latest .tier {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+/* The table survives narrow screens because `table-layout: auto` shrinks its
+   columns; a grid with fixed tracks does not. The fixed tracks plus the bar's 34%
+   eventually leave the word column nothing, and the word — the one thing this line
+   exists to show — is what gets ellipsised away. So the bar is what goes instead:
+   the table still draws it, and 순번 / word / 유사도 / 순위 / 온도 are what has to
+   survive.
+
+   The threshold is where the word column falls below the ~97px the 520px version
+   was written to protect. Adding 순번 took the fixed tracks from 222px to 266px,
+   and the word column is `0.66W - fixed` where W is the viewport less .wrap's 36px
+   of padding — so W has to grow by 44/0.66 ≈ 67px to hold that 97px, moving the
+   threshold to ~587px. Rounded up. Nothing real sits in the 520-590 band: large
+   phones are ≤ 480 logical px and small tablets start at 600.
+
+   Dropping the bar was not enough, because the *rest* of the mirrored template is
+   dead weight here too. The tracks exist for alignment, and there is no alignment
+   to hold below this breakpoint: `table-layout: auto` sizes columns to content, so
+   the table collapses to min-content — measured identical at 320 and 360,
+   `35/64/53/35/80/62` — while this grid went on reserving 44+72+82 = 198px of fixed
+   track to sit above columns totalling 123px, and handed the 75px difference to
+   nobody. Right edges were 53px out of register at 390px and 188px at 590px, and it
+   was the word that paid: `.who` got 18px of the 89px `방금 <4 syllables>` needs at
+   320px and 58px at 360px, the modal Korean phone, so the guess this line exists to
+   show was the part that got ellipsised.
+
+   So the tracks yield instead. Worst-case content widths, not `auto` ones: an auto
+   track resizes as `4위` becomes `1000위` becomes `—` and moves the word on every
+   guess, which is the jitter `tabular-nums` and the 68px 온도 column already exist
+   to prevent. 유사도 62px holds `100.00`, the solve value, so it cannot grow; 순위
+   56px holds `1000위` and LADDER_SIZE is 1000; 온도 keeps the full 68px rather than
+   the table's 62px because it is the *only* temperature reading when 순위 is `—`,
+   which is most guesses, and the 6.5px over macOS metrics is the Android/Windows
+   emoji headroom — the one place that insurance must not be spent. 순번 goes: the
+   ordinal is already spoken by the live region and drawn on the highlighted row, and
+   `display: none` rather than `.sr-only` so it is not announced a third time. */
+@media (max-width: 590px) {
+  .latest {
+    grid-template-columns: minmax(0, 1fr) 62px 56px 68px;
+  }
+
+  .latest .seq {
+    display: none;
+  }
+
+  /* Flush with .wrap's content edge: the 6px of td padding on .latest > * is there
+     to line the readings up with table cells, and there is nothing to line up with. */
+  .latest .who {
+    padding: 0;
+  }
+
+  /* These three inherit the table's width hints by class. Left alone they would
+     re-impose 72/82/68 inside the tracks above and put the overflow straight back. */
+  .latest .sim,
+  .latest .rank,
+  .latest .tier {
+    width: auto;
+  }
+
+  .latest .bar {
+    display: none;
+  }
+}
+
+/* ── table ──────────────────────────────────────────────────────────────── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  /* `table-layout: auto` treats a column width as a hint, so at 375px the 44px
+     순번 column is squeezed and the header breaks across two lines — which makes the
+     header row taller than every row under it. The five labels come to ~204px with
+     their padding, leaving the bar its 80px floor inside a 339px content box, so
+     nowrap cannot overflow at any width the table already survives. */
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Named rather than `:first-child`: 순번 sits before the word now, and a
+   positional selector would left-align the ordinal and embolden it instead. */
+thead th.word,
+tbody td.word {
+  text-align: left;
+}
+
+tbody td.word {
+  font-weight: 550;
+  /* Wraps at every width, not only at ≤375px where ONDO-24 first needed it. With
+     `nowrap` inherited from tbody td, this column's min-content is the whole word,
+     so `table-layout: auto` cannot shrink it and the *table* overflows instead:
+     남아프리카공화국 is 116px, and at 376-396px that 116 plus the bar's 80px floor and
+     the four fixed columns came to 397px inside a 390px viewport — 7px of horizontal
+     scroll on an iPhone 15, sliding the table under the player's thumb while they
+     read it. Hangul is line-break class ID, so `normal` breaks between syllable
+     blocks and never inside one; the cell wraps to two lines and the page does not
+     move. No breakpoint, because the width where a word stops fitting is a function
+     of the pool and a number written here would go stale the next time it grows. */
+  white-space: normal;
+}
+
+tbody tr.fresh {
+  background: var(--row-new);
+}
+
+/* The guess number, in the order the words were tried. Right-aligned and muted:
+   it is an index into the player's own history, not a reading of the answer, and
+   the sort it counteracts is what makes it worth a column at all. 44px holds the
+   순번 header and three digits — a 1000-guess board would widen the column once
+   and stay there, which is cheaper than the jitter of letting it grow. */
+.seq {
+  width: 44px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sim {
+  width: 72px;
+}
+
+.rank {
+  width: 82px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.rank.none {
+  color: var(--faint);
+}
+
+/* The bar is the at-a-glance signal — it scales against the day's own closest
+   neighbour, because peak similarity varies a lot per answer. This is the one
+   flexible column, so it is also the one that gives way at 375px: floor it so a
+   future column cannot squeeze it to nothing. */
+.bar {
+  width: 34%;
+  min-width: 80px;
+  padding-left: 10px !important;
+}
+
+.bar > span {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--track, var(--border));
+  overflow: hidden;
+}
+
+.bar > span > i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* Wide enough for a 3-syllable label plus its emoji (49.5px of content + 12px of
+   cell padding on macOS; the rest absorbs wider emoji metrics on Windows and
+   Android). `table-layout: auto` treats a narrower width as a hint, so a column
+   sized for 얼음 grows the first time 차가움 lands and reflows the whole table
+   mid-game — the same jitter `tabular-nums` exists to prevent. */
+.tier {
+  font-size: 12px;
+  width: 68px;
+}
+
+.t-frozen { color: var(--t-frozen); }
+.t-cold { color: var(--t-cold); }
+.t-tepid { color: var(--t-tepid); }
+.t-warm { color: var(--t-warm); }
+.t-hot { color: var(--t-hot); }
+.t-blazing { color: var(--t-blazing); }
+
+.bg-frozen { background: var(--t-frozen); }
+.bg-cold { background: var(--t-cold); }
+.bg-tepid { background: var(--t-tepid); }
+.bg-warm { background: var(--t-warm); }
+.bg-hot { background: var(--t-hot); }
+.bg-blazing { background: var(--t-blazing); }
+
+/* At ≤375px the six columns want 328px inside a 284px content box, and the page
+   scrolls sideways — which on a one-column page reads as a broken site. ONDO-2
+   ruled out an `overflow-x` wrapper and it stays ruled out, so a column has to go,
+   and the bar is the only candidate: it carries no text and no information the 유사도
+   number two columns to its left does not already state exactly, `.latest` already
+   drops it in this regime, and the alternative — lowering its 80px floor — needs 44
+   of those 80px gone, leaving a 24px stub with ~9px of fill for a cold guess. That is
+   not a bar. Removing it is the honest version of the same decision. 단어 inherits the
+   flexible role, and wraps rather than clipping: Hangul is line-break class ID, so the
+   default `word-break: normal` breaks between syllable blocks and never inside one.
+
+   Every floor is measured content + 12px of cell padding, rounded up, at the real
+   font stack: `999` at 13px tnum → 36px, `100.00` at 15px tnum → 62px, `1000위` at
+   13px tnum → 56px, `🌋 불타는` at 12px/550 → 62px. `min-width` rather than `width`
+   because these are the widths the columns must never fall *below*; the table may
+   still give 단어 the surplus. Geometry is then constant for the whole game at each
+   width, which also fixes the 순위 column jittering 35↔56px the moment the first
+   ranked guess lands and reflowing the table mid-game.
+
+   Qualified by cell rather than written as bare classes, the way `thead th.word` above
+   is: `.tier` and `.seq` are also worn by the help text's scale rows and by `.latest`,
+   and a table floor reaching those is how a column width ends up pinning a footer
+   label. `.latest` keeps its own tracks — 0,2,0 beats 0,1,1. */
+@media (max-width: 375px) {
+  th.bar,
+  td.bar {
+    display: none;
+  }
+
+  th.word,
+  td.word {
+    width: 100%;
+    min-width: 68px;
+  }
+
+  th.seq,
+  td.seq {
+    width: 36px;
+  }
+
+  th.sim,
+  td.sim {
+    width: auto;
+    min-width: 62px;
+  }
+
+  th.rank,
+  td.rank {
+    width: auto;
+    min-width: 56px;
+  }
+
+  th.tier,
+  td.tier {
+    width: auto;
+    min-width: 62px;
+  }
+}
+
+/* Above 590px the readout mirrors the table again, and the mirror is what made the
+   widest screen show *less* of a long word than a 430px phone: with the word column
+   flexible and the bar pinned at 34%, at 620px — .wrap's max-width, so this is every
+   desktop — the five other columns leave the word 119px and `방금 남아프리카공화국`
+   needs 141, so the one place the game has to print a word in full ellipsised it.
+   Below 590 the readout drops the bar and the 순번 column and the word gets 168-208px,
+   which is why the failure lives only at the top of the range.
+
+   So the two swap roles: the word column becomes the fixed one and the bar becomes the
+   flexible one. 153px is 141px of content plus the 12px of cell padding, and the bar
+   gets whatever is left — 165px at 620px, 136px at 591px, both far above its 80px
+   floor, and a bar either way. It is the right column to spend, because it carries no
+   reading the 유사도 number two columns to its left does not state exactly.
+
+   `width`, not `min-width`: `table-layout: auto` treats both as hints, but a floor on
+   the word makes the table over-subscribed and it shrinks the *fixed* columns to pay
+   for it — 순번 measured 40px against the readout's 44px, which is exactly the
+   right-edge misalignment tests/ui.test.mjs pins at 620px. As widths, 44+153+72+82+68
+   = 419 plus the bar's 80px floor is 499 inside a 555px content box, so nothing is
+   over-subscribed and every hint is honoured. The grid template changes with it, in
+   the same order; they have to stay equal. Scoped to >590 because 419+80 does not fit
+   a 390px phone — down there the ≤375 block and the ≤590 readout rules own it. */
+@media (min-width: 591px) {
+  th.word,
+  td.word {
+    width: 153px;
+  }
+
+  th.bar,
+  td.bar {
+    width: auto;
+  }
+
+  .latest {
+    grid-template-columns: 44px 153px 72px 82px minmax(80px, 1fr) 68px;
+  }
+}
+
+/* ── best / status ──────────────────────────────────────────────────────── */
+.best {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.best b {
+  color: var(--text);
+}
+
+.solved {
+  margin: 18px 0 0;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.solved h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.solved p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The answer's neighbourhood, drawn inside .solved and therefore only once the
+   puzzle is over. Two columns where there is room, so ten rows don't push the
+   share button a screen down; `auto-fit` collapses them on a narrow phone
+   without a breakpoint. Deliberately unnumbered — the descending similarities
+   already say which is closest, and a 1..10 marker would read as a rank the
+   player could have scored. */
+.near {
+  margin: 0 0 14px;
+}
+
+.near h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.near ol {
+  display: grid;
+  /* 220px is chosen so the panel fits exactly two columns and the ten words form
+     a full 5×2 block — a third column would leave one word alone on a fourth row
+     and lose the read-across-then-down order. On a phone it collapses to one. */
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.near li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.near .word {
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.near .num {
+  color: var(--muted);
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button.ghost {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 550;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-control);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+button.ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── footer / help ──────────────────────────────────────────────────────── */
+footer {
+  margin-top: 34px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+details p,
+details li {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The temperature scale, one tier per row.
+   It was a single run of prose — six emoji, six Korean labels and five ranks strung
+   together with `·` — which wrapped mid-tier on a phone and regularly split a label
+   from its own number. Rows put the ramp in the vertical order it describes.
+
+   Capped narrow on purpose: full width would push the ranks to the far edge of a
+   620px page, and a label and its bound 500px apart is a worse pairing than the
+   sentence was. `max-width` rather than a fixed width so the 4-syllable Korean
+   labels still set the left column. */
+.scale {
+  max-width: 250px;
+  margin: 8px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.scale li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Six rows, five rules between them — a trailing one would read as a cut-off list
+   rather than the bottom of the scale. */
+.scale li:last-child {
+  border-bottom: 0;
+}
+
+/* `.tier` is written for a table cell: 68px wide and 12px. As a flex child the
+   width is taken literally and clips 차가움, and 12px inside 13px footer text reads
+   as a caption rather than as the thing being defined. The tier colour is the part
+   worth keeping — it is what makes the six rows read as one ramp. */
+.scale .tier {
+  width: auto;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.empty {
+  padding: 28px 4px;
+  color: var(--faint);
+  font-size: 14px;
+  text-align: center;
+}

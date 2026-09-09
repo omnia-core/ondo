@@ -1,0 +1,38 @@
+node_modules/
+.next/
+# the test harness compiles into its own dir so it can't collide with `next dev`
+.next-test/
+out/
+build/
+.env*.local
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# The 1.1GB FastText extract. Regenerate with the curl command in README.md;
+# data/vectors.bin is the committed artifact built from it.
+data/raw/
+.gstack/
+
+# where the local test runner dumps the full TAP output
+.test.log
+.env*
+
+# Python bytecode from scripts/morph-tag.py
+__pycache__/
+
+# Maintainer notes and local tooling. None of it is part of the game or needed to run,
+# build or test it: README.md documents every step as an npm script, so a clone needs
+# nothing in here. Nothing tracked may depend on these paths.
+CLAUDE.md
+CHANGELOG.md
+docs/
+hooks/
+.claude/
+tests/hooks.board.test.mjs
+
+# The word data is the game content. schedule.json maps every puzzle number to
+# its answer and answers.txt is the candidate pool, so publishing either spoils
+# every future day. See "Rebuilding the word data" in README.md.
+data/
