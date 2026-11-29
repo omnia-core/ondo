@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getPuzzle, neighbours, puzzleNumberAt, scoreGuess } from '../../../lib/puzzle.mjs';
+import { guessCount, recordOutcome } from '../../../lib/stats.mjs';
 
 // Needs the Node runtime: the similarity engine reads vectors.bin off disk.
 export const runtime = 'nodejs';
@@ -37,6 +38,9 @@ export async function POST(req: Request) {
 
   const puzzle = getPuzzle(puzzleNumberAt());
   const result = scoreGuess(puzzle, word);
+  if (result?.solved) {
+    recordOutcome(puzzle.number, 'solved', guessCount((body as { n?: unknown }).n));
+  }
 
   if (!result) {
     // The wording is load-bearing, not decoration. This used to read `사전에 없는

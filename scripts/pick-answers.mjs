@@ -201,6 +201,14 @@ await writeFile(
 );
 
 console.log(`accepted   ${accepted.length} answers  (~${(accepted.length / 365).toFixed(1)} years of daily puzzles)`);
+// getPuzzle() cycles the pool once it runs out, so the day after the last slot replays
+// #1 — an answer every launch-week player has already solved. Not a test: the suite
+// deliberately does not read the wall clock (see data.test.mjs on `frozen`), so this
+// line is where the deadline gets seen, every time the pool is touched.
+const lastDay = new Date(Date.UTC(2026, 0, scheduled.length)).toISOString().slice(0, 10);
+const daysLeft = scheduled.length - today;
+console.log(`runway     last new answer #${scheduled.length} on ${lastDay}, ${daysLeft} days from today` +
+  (daysLeft < 180 ? '  ⚠ append answers before the pool starts repeating' : ''));
 console.log(`ordered    ${pool.length} unpublished slots from #${frozenCount + 1}, ` +
   `${SPACING_WINDOW}-day spacing, ${attempts} attempt(s)`);
 if (frozenCount) console.log(`frozen     #1-#${frozenCount} (already published, untouched)`);
