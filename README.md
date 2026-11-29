@@ -386,8 +386,8 @@ A pivot table on puzzle × outcome is then each answer's solve rate, and the med
 
 `/api/guess` and `/api/reveal` are rate-limited by a Vercel Firewall rule, not in
 code: **Project → Firewall → Configure → New Rule**, *If* Request Path *starts with*
-`/api/`, *Then* Rate Limit, fixed window, 60 requests / 60 s, keyed by IP, action
-429. A player typing guesses never gets near 60 a minute; a script walking the
+`/api/`, *Then* Rate Limit, fixed window, 100 requests / 60 s, keyed by IP, action
+429. A player typing guesses never gets near 100 a minute; a script walking the
 vocabulary does. It is a cost and nuisance guard, not answer protection — the vectors
 are public, so a patient solver can triangulate the answer from a few hundred
 similarities at any rate.
