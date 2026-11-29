@@ -358,6 +358,39 @@ a test.
 | `ONDO_FULL=1` | Make `data.test.mjs` sweep all 555 answers instead of sampling — both the similarity gradient and the exact answer-spacing check (~2 min). Worth it after editing `answers.txt`. |
 | `GOOGLE_SITE_VERIFICATION` | Search Console's per-site token. The `<meta>` tag is omitted when unset. |
 | `NAVER_SITE_VERIFICATION` | Naver Search Advisor's token, same deal. |
+| `ONDO_STATS_URL` | Webhook that receives one JSON row per solve or give-up — see [Outcome stats](#outcome-stats). Nothing is sent when unset. |
+
+### Outcome stats
+
+Each solve and each give-up POSTs `{ at, puzzle, outcome, guesses }` to `ONDO_STATS_URL`
+after the response has gone out (`lib/stats.mjs`). No words, no IP. `guesses` is the
+client's own count, so treat it as a player-reported number, and expect a few
+duplicate rows from people solving the same puzzle in two browsers.
+
+The free setup is a Google Sheet: **Extensions → Apps Script**, paste this, then
+**Deploy → New deployment → Web app**, execute as *Me*, access *Anyone*, and set the
+`/exec` URL as `ONDO_STATS_URL` in Vercel (Production only):
+
+```js
+function doPost(e) {
+  const r = JSON.parse(e.postData.contents);
+  SpreadsheetApp.getActiveSheet().appendRow([r.at, r.puzzle, r.outcome, r.guesses]);
+  return ContentService.createTextOutput('ok');
+}
+```
+
+A pivot table on puzzle × outcome is then each answer's solve rate, and the median of
+`guesses` on solved rows is its difficulty.
+
+### Rate limit
+
+`/api/guess` and `/api/reveal` are rate-limited by a Vercel Firewall rule, not in
+code: **Project → Firewall → Configure → New Rule**, *If* Request Path *starts with*
+`/api/`, *Then* Rate Limit, fixed window, 100 requests / 60 s, keyed by IP, action
+429. A player typing guesses never gets near 100 a minute; a script walking the
+vocabulary does. It is a cost and nuisance guard, not answer protection — the vectors
+are public, so a patient solver can triangulate the answer from a few hundred
+similarities at any rate.
 
 ### When something fails
 

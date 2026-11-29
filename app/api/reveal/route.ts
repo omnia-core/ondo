@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getPuzzle, neighbours, puzzleNumberAt } from '../../../lib/puzzle.mjs';
+import { guessCount, recordOutcome } from '../../../lib/stats.mjs';
 
 export const runtime = 'nodejs';
 
@@ -11,8 +12,12 @@ export const runtime = 'nodejs';
  * this endpoint — so the only real protection is that using it forfeits the
  * puzzle, which is the same bargain Semantle makes.
  */
-export async function POST() {
+export async function POST(req: Request) {
   const puzzle = getPuzzle(puzzleNumberAt());
+  // The body is optional — the guess count only feeds the stats row, so a bare POST
+  // (an older client, curl) still gets its answer.
+  const body: unknown = await req.json().catch(() => null);
+  recordOutcome(puzzle.number, 'gave_up', guessCount((body as { n?: unknown } | null)?.n));
   return NextResponse.json(
     {
       puzzleNumber: puzzle.number,

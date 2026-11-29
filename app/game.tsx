@@ -294,7 +294,9 @@ export default function Game({ statics }: { statics: Statics }) {
       const res = await fetch('/api/guess', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ word }),
+        // `n` is this guess's number (repeats returned above), for the stats row the
+        // server records if this guess solves the puzzle.
+        body: JSON.stringify({ word, n: guesses.length + 1 }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -360,7 +362,11 @@ export default function Game({ statics }: { statics: Statics }) {
     if (!meta || solved || revealed) return;
     if (!window.confirm('정답을 확인하면 오늘 퍼즐은 종료됩니다. 계속할까요?')) return;
     try {
-      const res = await fetch('/api/reveal', { method: 'POST' });
+      const res = await fetch('/api/reveal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ n: guesses.length }),
+      });
       const data = await res.json();
       // Same day check as submit(), and here it matters more: printing today's
       // answer under "정답은 … 였어요" would hand it over before the player has
@@ -381,7 +387,7 @@ export default function Game({ statics }: { statics: Statics }) {
     } catch {
       setNotice('정답을 불러오지 못했어요.');
     }
-  }, [meta, solved, revealed, rollOver]);
+  }, [meta, solved, revealed, guesses, rollOver]);
 
   // The board in the order it was played, each row carrying its own guess number.
   //
